@@ -286,6 +286,51 @@ p { margin: 0; }
 .sol { margin-top: 10px; font: 500 14px var(--font-mono); color: var(--amber); min-height: 1.4em; }
 .badge { display: inline-block; margin-top: 4px; padding: 3px 8px; border: 1px solid var(--amber); border-radius: 999px; font: 500 12px var(--font-mono); color: var(--amber); }
 .lesson-cap { margin-top: 12px; padding: 10px 12px; min-height: 3.2em; border-left: 3px solid var(--accent); background: var(--panel-2); font-size: 15px; }
+
+/* ---------- v2 additions: en passant, flip, promotion picker, win bars, editor, online ---------- */
+.hint.ep::after { inset: 6%; background: none; box-shadow: none; border: 0.9cqw dashed #ff7aa2; }
+.board.flipped > .layer:not(.coords) { transform: rotate(180deg); }
+.board.flipped .piece svg { rotate: 180deg; }
+
+.promo { position: absolute; inset: 0; z-index: 3000000; display: grid; place-content: center; justify-items: center; gap: 2.4cqw; padding: 2cqw; text-align: center; background: rgba(4, 8, 16, 0.82); }
+.promo p { margin: 0; font: 600 clamp(13px, 3.4cqw, 19px) var(--font-display); color: var(--fg); }
+.promo-row { display: flex; gap: 2cqw; }
+.promo-row button { display: grid; justify-items: center; gap: 0.6cqw; width: 16cqw; padding: 1.2cqw 0.6cqw; border: 1px solid var(--line); border-radius: 8px; background: var(--sq-dark); color: var(--accent-ink); cursor: pointer; }
+.promo-row button:hover, .promo-row button:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.promo-row button .piece { position: relative; width: 100%; height: auto; aspect-ratio: 1; transition: none; }
+.promo-row button small { font: 600 clamp(10px, 2.3cqw, 13px) var(--font-body); color: #04140a; }
+
+.wbar { display: flex; height: 20px; max-width: 600px; margin: 8px auto 4px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--panel-2); }
+.wbar i { display: block; height: 100%; width: 0; transition: width 0.5s ease; }
+.wbar .wb-w { background: #f3f7ee; }
+.wbar .wb-b { background: #05080e; box-shadow: inset 1px 0 0 var(--line); }
+.wbar .wb-d { background: #6b7a96; }
+.wnums { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; max-width: 600px; margin: 0 auto 6px; font: 500 12px var(--font-mono); color: var(--muted); }
+.wnums b { color: var(--fg); font-weight: 600; }
+.tally { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tally .plan-label { margin-bottom: 2px; }
+.tally .wbar, .tally .wnums { max-width: none; }
+.tally-reset { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .wbar i { transition: none; } }
+
+.palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.palette button { aspect-ratio: 1; display: grid; place-items: center; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--sq-dark); cursor: pointer; color: var(--accent-ink); font: 700 12px var(--font-body); }
+.palette button:hover { border-color: var(--accent); }
+.palette button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(52, 217, 255, 0.55); }
+.palette button:focus-visible { outline: 2px solid #ffffff; outline-offset: 1px; }
+.palette .piece { position: relative; width: 100%; height: 100%; transition: none; }
+.palette .erase { grid-column: span 2; aspect-ratio: auto; background: var(--panel-2); color: var(--fg); }
+.fen { font: 13px var(--font-mono); }
+.problems { margin: 8px 0 0; padding-left: 1.1rem; color: #ff9a9a; font-size: 14px; }
+.problems:empty { display: none; }
+
+.roomcode { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.roomcode b { font: 700 clamp(1.6rem, 6vw, 2.2rem) var(--font-mono); letter-spacing: 0.22em; color: var(--amber); }
+.draw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--amber); border-radius: 6px; font-size: 14px; }
+.draw-row[hidden] { display: none; }
+.clock { min-width: 4.4em; padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); color: var(--fg); font: 700 17px var(--font-mono); text-align: center; font-variant-numeric: tabular-nums; }
+.clock.on { border-color: var(--accent); color: var(--accent); }
+.clock.low { color: #ff9a9a; border-color: #ff9a9a; }
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -331,6 +376,8 @@ p { margin: 0; }
     <a class="brand" href="#top"><span class="logo" id="appLogo" aria-hidden="true"></span><span>MeowChess</span></a>
     <nav class="nav" aria-label="Sections">
       <a href="#play">Play</a>
+      <a href="#online">Online</a>
+      <a href="#editor">Editor</a>
       <a href="#puzzles">Puzzles</a>
       <a href="#lessons">Lessons</a>
       <a href="#openings">Openings</a>
@@ -407,6 +454,10 @@ p { margin: 0; }
     <div class="split">
       <div class="screen">
         <div class="vs"><span>MeowBot (Black)</span><span id="vsBotR"></span></div>
+        <div class="chance" id="chancePlay">
+          <div class="wbar" role="img" aria-label="Win chances"><i class="wb-w" style="width:50%"></i><i class="wb-b" style="width:50%"></i></div>
+          <div class="wnums"><span class="cw">White 50%</span><span class="cm">Win chances</span><span class="cb">Black 50%</span></div>
+        </div>
         <div class="board" id="playBoard" role="group" aria-label="Game board. Click a piece, then a highlighted square."></div>
         <div class="vs"><span id="vsYou">Guest (White)</span><span id="vsYouR"></span></div>
       </div>
@@ -422,12 +473,135 @@ p { margin: 0; }
           <button class="btn sm" type="button" id="hintBtn">Hint</button>
           <button class="btn sm" type="button" id="bestBtn">Best moves</button>
           <button class="btn sm" type="button" id="undoBtn">Undo</button>
+          <button class="btn sm" type="button" id="resignBtn">Resign</button>
           <label class="chk"><input type="checkbox" id="coachOn" checked> Coach feedback</label>
+          <label class="chk"><input type="checkbox" id="chanceOn" checked> Win-chance bar</label>
+          <label class="chk"><input type="checkbox" id="epOn" checked> En passant</label>
         </div>
         <p class="status" id="playStatus" role="status"></p>
+        <div class="tally">
+          <p class="plan-label">Games won</p>
+          <div class="wbar" role="img" aria-label="Games won so far"><i class="wb-w"></i><i class="wb-d"></i><i class="wb-b"></i></div>
+          <div class="wnums"><span>White wins <b class="tw">0</b></span><span>Draws <b class="td">0</b></span><span>Black wins <b class="tb">0</b></span></div>
+          <button class="btn sm tally-reset" type="button">Reset scores</button>
+        </div>
         <div class="coach" id="coachBox" aria-live="polite"></div>
         <div class="mlist tall" id="playList" aria-label="Moves played"></div>
-        <p class="fine" style="margin-top:10px">MeowBot's strength is an estimate, not an official rating. Pawns that reach the last row become queens.</p>
+        <p class="fine" style="margin-top:10px">MeowBot's strength is an estimate, not an official rating. When a pawn reaches the last row you choose a queen, rook, bishop or knight. A dashed pink ring marks an en passant capture.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="online">
+    <p class="eyebrow">Play a friend</p>
+    <h2>Play online</h2>
+    <p class="lead">Make a room and send the 6-letter code to a friend, or type their code to join. Both of you need internet and this page open in a browser. No account is needed.</p>
+    <div class="split">
+      <div class="screen">
+        <div class="vs"><span id="onTop">Your friend</span><span class="clock" id="onTopC" hidden>0:00</span><span id="onTopR"></span></div>
+        <div class="board" id="onBoard" role="group" aria-label="Online game board. Click a piece, then a highlighted square."></div>
+        <div class="vs"><span id="onBot">You</span><span class="clock" id="onBotC" hidden>0:00</span><span id="onBotR"></span></div>
+      </div>
+      <div class="panel">
+        <div id="onLobby">
+          <div class="row2">
+            <label for="onTime">Time</label>
+            <select class="input" id="onTime">
+              <optgroup label="Bullet">
+                <option value="60,0">Bullet 1 min</option>
+                <option value="120,1">Bullet 2 min + 1 s</option>
+              </optgroup>
+              <optgroup label="Blitz">
+                <option value="180,2">Blitz 3 min + 2 s</option>
+                <option value="300,0" selected>Blitz 5 min</option>
+              </optgroup>
+              <optgroup label="Rapid">
+                <option value="600,0">Rapid 10 min</option>
+                <option value="900,10">Rapid 15 min + 10 s</option>
+              </optgroup>
+              <option value="0,0">No clock</option>
+            </select>
+            <button class="btn sm primary" type="button" id="onCreate">Create a room</button>
+          </div>
+          <p class="fine">The person who creates the room picks the time. A joining friend gets the same clock automatically.</p>
+          <div class="row2">
+            <label for="onCode">Join with a code</label>
+            <input class="input" id="onCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" style="width:8.5em;text-transform:uppercase" placeholder="ABC234">
+            <button class="btn sm" type="button" id="onJoin">Join</button>
+          </div>
+        </div>
+        <div id="onRoom" hidden>
+          <div class="roomcode"><span class="fine">Room code</span><b id="onShow"></b><button class="btn sm" type="button" id="onCopy">Copy invite link</button></div>
+        </div>
+        <div class="row2">
+          <button class="btn sm" type="button" id="onResign" disabled>Resign</button>
+          <button class="btn sm" type="button" id="onDraw" disabled>Offer draw</button>
+          <button class="btn sm" type="button" id="onRematch" disabled>Rematch</button>
+          <button class="btn sm" type="button" id="onLeave" disabled>Leave room</button>
+        </div>
+        <div class="draw-row" id="onDrawRow" hidden>
+          <span>Your friend offers a draw.</span>
+          <button class="btn sm primary" type="button" id="onDrawYes">Accept</button>
+          <button class="btn sm" type="button" id="onDrawNo">Decline</button>
+        </div>
+        <p class="status" id="onStatus" role="status">Create a room or join one to start.</p>
+        <div class="tally">
+          <p class="plan-label">Games won</p>
+          <div class="wbar" role="img" aria-label="Games won so far"><i class="wb-w"></i><i class="wb-d"></i><i class="wb-b"></i></div>
+          <div class="wnums"><span>White wins <b class="tw">0</b></span><span>Draws <b class="td">0</b></span><span>Black wins <b class="tb">0</b></span></div>
+          <button class="btn sm tally-reset" type="button">Reset scores</button>
+        </div>
+        <div class="mlist tall" id="onList" aria-label="Moves played"></div>
+        <p class="fine" style="margin-top:10px">Moves go straight between the two browsers. If joining fails on mobile data, try Wi-Fi: some phone networks block direct connections. Online games use the standard rules, so en passant is always on.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="editor">
+    <p class="eyebrow">Set up a position</p>
+    <h2>Board editor</h2>
+    <p class="lead">Pick a piece, then tap squares to place it. Tap a piece again to remove it. Then play the position against MeowBot or ask for the best moves.</p>
+    <div class="split">
+      <div class="screen">
+        <div class="board" id="editBoard" role="group" aria-label="Board editor. Pick a piece below, then tap a square."></div>
+      </div>
+      <div class="panel">
+        <p class="plan-label">Pieces</p>
+        <div class="palette" id="palette" role="group" aria-label="Pieces to place"></div>
+        <div class="row2">
+          <label for="edSide">Side to move</label>
+          <select class="input" id="edSide"><option value="w">White</option><option value="b">Black</option></select>
+          <label for="edEp">En passant</label>
+          <select class="input" id="edEp"></select>
+        </div>
+        <div class="row2">
+          <label class="chk"><input type="checkbox" id="edK"> White castles short</label>
+          <label class="chk"><input type="checkbox" id="edQ"> White castles long</label>
+          <label class="chk"><input type="checkbox" id="edk"> Black castles short</label>
+          <label class="chk"><input type="checkbox" id="edq"> Black castles long</label>
+        </div>
+        <div class="row2">
+          <button class="btn sm" type="button" id="edStart">Start position</button>
+          <button class="btn sm" type="button" id="edClear">Clear board</button>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="edFen">Position code (FEN)</label>
+          <input class="input fen" id="edFen" spellcheck="false" autocomplete="off" autocapitalize="off">
+        </div>
+        <div class="row2">
+          <button class="btn sm" type="button" id="edLoad">Load code</button>
+          <button class="btn sm" type="button" id="edCopy">Copy code</button>
+          <button class="btn sm" type="button" id="edAnalyse">Best moves here</button>
+          <button class="btn sm primary" type="button" id="edPlay">Play this position</button>
+        </div>
+        <ul class="problems" id="edProblems"></ul>
+        <p class="status" id="edStatus" role="status">Starting position.</p>
+        <div class="chance" id="chanceEdit">
+          <div class="wbar" role="img" aria-label="Win chances"><i class="wb-w"></i><i class="wb-b"></i></div>
+          <div class="wnums"><span class="cw">White -</span><span class="cm">Press Best moves here</span><span class="cb">Black -</span></div>
+        </div>
+        <div class="coach" id="edCoach" aria-live="polite"></div>
+        <p class="fine" style="margin-top:10px">You always play White against MeowBot. If you set Black to move, MeowBot moves first.</p>
       </div>
     </div>
   </section>
@@ -548,6 +722,7 @@ p { margin: 0; }
   <footer class="foot">MeowChess &middot; <span class="coach-name-inline">Amaan Sarwar Hussain</span></footer>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -622,6 +797,12 @@ p { margin: 0; }
       return false;
     }
     function kingSq(b, t) { for (var i = 0; i < 64; i++) if (b[i] === t * 6) return i; return -1; }
+    var rules = { ep: true };
+    /* a pawn reaching the last row can become a queen, rook, bishop or knight (queen is listed first) */
+    function addPawn(out, from, to, promo) {
+      if (!promo) { out.push({ f: from, t: to, pr: 0 }); return; }
+      out.push({ f: from, t: to, pr: 5 }, { f: from, t: to, pr: 4 }, { f: from, t: to, pr: 3 }, { f: from, t: to, pr: 2 });
+    }
     function pseudo(pos) {
       var b = pos.b, t = pos.turn, out = [], s, v, a, r, c, i, rr, cc, to, tv, d, k, dirs, offs;
       for (s = 0; s < 64; s++) {
@@ -632,14 +813,14 @@ p { margin: 0; }
           d = t === 1 ? -1 : 1; var start = t === 1 ? 6 : 1, last = t === 1 ? 0 : 7;
           rr = r + d; to = rr * 8 + c;
           if (!b[to]) {
-            out.push({ f: s, t: to, pr: rr === last ? 5 : 0 });
+            addPawn(out, s, to, rr === last);
             if (r === start && !b[to + d * 8]) out.push({ f: s, t: to + d * 8, pr: 0, dbl: 1 });
           }
           for (k = -1; k <= 1; k += 2) {
             cc = c + k; if (cc < 0 || cc > 7) continue;
             to = rr * 8 + cc; tv = b[to];
-            if (tv && (tv > 0) !== (t > 0)) out.push({ f: s, t: to, pr: rr === last ? 5 : 0 });
-            else if (!tv && to === pos.ep) out.push({ f: s, t: to, pr: 0, ep: 1 });
+            if (tv && (tv > 0) !== (t > 0)) addPawn(out, s, to, rr === last);
+            else if (!tv && rules.ep && to === pos.ep) out.push({ f: s, t: to, pr: 0, ep: 1 });
           }
         } else if (a === 2 || a === 6) {
           offs = a === 2 ? KN : KG;
@@ -725,7 +906,7 @@ p { margin: 0; }
     function order(pos, ms) {
       for (var i = 0; i < ms.length; i++) {
         var m = ms[i], cap = Math.abs(pos.b[m.t]);
-        m.o = (cap ? 10 * VAL[cap] - VAL[Math.abs(pos.b[m.f])] / 10 : (m.ep ? 900 : 0)) + (m.pr ? 800 : 0);
+        m.o = (cap ? 10 * VAL[cap] - VAL[Math.abs(pos.b[m.f])] / 10 : (m.ep ? 900 : 0)) + (m.pr === 5 ? 800 : (m.pr ? 150 : 0));
       }
       ms.sort(function (x, y) { return y.o - x.o; });
     }
@@ -735,7 +916,7 @@ p { margin: 0; }
       if (qd <= 0) return stand;
       if (stand > alpha) alpha = stand;
       var ms = pseudo(pos), i, np, sc, caps = [];
-      for (i = 0; i < ms.length; i++) if (pos.b[ms[i].t] || ms[i].ep || ms[i].pr) caps.push(ms[i]);
+      for (i = 0; i < ms.length; i++) if (pos.b[ms[i].t] || ms[i].ep || ms[i].pr === 5) caps.push(ms[i]);
       order(pos, caps);
       for (i = 0; i < caps.length; i++) {
         np = make(pos, caps[i]);
@@ -788,7 +969,7 @@ p { margin: 0; }
     function san(pos, m) {
       var v = Math.abs(pos.b[m.f]), np = make(pos, m), s = '', cap = pos.b[m.t] || m.ep;
       if (m.ca) s = m.ca === 1 ? 'O-O' : 'O-O-O';
-      else if (v === 1) { s = (cap ? FILES.charAt(m.f & 7) + 'x' : '') + sqName(m.t) + (m.pr ? '=Q' : ''); }
+      else if (v === 1) { s = (cap ? FILES.charAt(m.f & 7) + 'x' : '') + sqName(m.t) + (m.pr ? '=' + 'NBRQ'.charAt(m.pr - 2) : ''); }
       else {
         s = 'NBRQK'.charAt(v === 6 ? 4 : v - 2);
         var others = legal(pos).filter(function (o) { return o.t === m.t && o.f !== m.f && Math.abs(pos.b[o.f]) === v; });
@@ -802,12 +983,12 @@ p { margin: 0; }
       if (inCheck(np)) s += legal(np).length ? '+' : '#';
       return s;
     }
-    function findMove(pos, from, to) {
+    function findMove(pos, from, to, pr) {
       var ms = legal(pos), i;
-      for (i = 0; i < ms.length; i++) if (ms[i].f === from && ms[i].t === to) return ms[i];
+      for (i = 0; i < ms.length; i++) if (ms[i].f === from && ms[i].t === to && (pr === undefined || (ms[i].pr || 0) === pr)) return ms[i];
       return null;
     }
-    return { START: START, MATE: MATE, sqName: sqName, sqIdx: sqIdx, fromFen: fromFen, toFen: toFen, legal: legal, make: make, inCheck: inCheck, status: status, evaluate: evaluate, rootScores: rootScores, mateIn: mateIn, forcedMateAfter: forcedMateAfter, san: san, findMove: findMove, attacked: attacked };
+    return { START: START, MATE: MATE, sqName: sqName, sqIdx: sqIdx, fromFen: fromFen, toFen: toFen, legal: legal, make: make, inCheck: inCheck, status: status, evaluate: evaluate, rootScores: rootScores, mateIn: mateIn, forcedMateAfter: forcedMateAfter, san: san, findMove: findMove, attacked: attacked, rules: rules };
   })();
 
   // DATA-START
@@ -990,9 +1171,9 @@ p { margin: 0; }
     this.hints.replaceChildren();
     var self = this;
     items.forEach(function (it) {
-      var b = el('button', 'hint' + (it.cap ? ' cap' : ''));
+      var b = el('button', 'hint' + (it.cap ? ' cap' : '') + (it.ep ? ' ep' : ''));
       b.type = 'button';
-      b.setAttribute('aria-label', (it.cap ? 'Capture on ' : 'Move to ') + it.sq);
+      b.setAttribute('aria-label', (it.ep ? 'En passant capture on ' : it.cap ? 'Capture on ' : 'Move to ') + it.sq);
       setPos(b, it.sq);
       b.addEventListener('click', function () { onPick(it.sq); });
       self.hints.appendChild(b);
@@ -1290,15 +1471,17 @@ p { margin: 0; }
   var E = Chess, LET = 'pnbrqk';
   var NAMES = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
   Board.prototype.setPosition = function (pos) {
+    if (this.closePromotion) this.closePromotion();
     this.clear();
     for (var s = 0; s < 64; s++) { var v = pos.b[s]; if (v) this.addPiece({ t: LET.charAt(Math.abs(v) - 1), c: v > 0 ? 'w' : 'b', sq: E.sqName(s) }); }
   };
   Board.prototype.promote = function (sq, t) { var p = this.at[sq]; if (p) { p.t = t; p.el.innerHTML = art(t); } };
   Board.prototype.markOne = function (sq) { this.hl.replaceChildren(); var a = el('div', 'sq'); setPos(a, sq); this.hl.appendChild(a); };
-  Board.prototype.applyMove = function (m) { var f = E.sqName(m.f), t = E.sqName(m.t); this.move(f, t); if (m.pr) this.promote(t, 'q'); };
+  Board.prototype.applyMove = function (m) { var f = E.sqName(m.f), t = E.sqName(m.t); this.move(f, t); if (m.pr) this.promote(t, LET.charAt(m.pr - 1)); };
   function squareAt(board, e) {
     var r = board.root.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * 8), w = Math.floor((e.clientY - r.top) / r.height * 8);
-    return (c < 0 || c > 7 || w < 0 || w > 7) ? -1 : w * 8 + c;
+    if (c < 0 || c > 7 || w < 0 || w > 7) return -1;
+    return board.flipped ? 63 - (w * 8 + c) : w * 8 + c;
   }
   function addCoords(root) {
     var l = el('div', 'layer coords'), i, n;
@@ -1318,12 +1501,20 @@ p { margin: 0; }
     function show(s) {
       var pos = o.pos(), ms = E.legal(pos).filter(function (m) { return m.f === s; });
       board.markOne(E.sqName(s));
-      board.setHints(ms.map(function (m) { return { sq: E.sqName(m.t), cap: !!(pos.b[m.t] || m.ep) }; }), function (sq) {
-        var m = E.findMove(o.pos(), s, E.sqIdx(sq)); clear(); if (m) o.onMove(m);
+      var seen = {}, uniq = ms.filter(function (m) { if (seen[m.t]) return false; seen[m.t] = true; return true; });
+      board.setHints(uniq.map(function (m) { return { sq: E.sqName(m.t), cap: !!(pos.b[m.t] || m.ep), ep: !!m.ep }; }), function (sq) {
+        var to = E.sqIdx(sq), opts = E.legal(o.pos()).filter(function (x) { return x.f === s && x.t === to; }), color = o.pos().turn === 1 ? 'w' : 'b';
+        clear();
+        if (!opts.length) return;
+        if (opts.length === 1) { o.onMove(opts[0]); return; }
+        board.askPromotion(color, function (pr) {
+          var pick = opts.filter(function (x) { return x.pr === pr; })[0];
+          if (pick) o.onMove(pick); else board.hl.replaceChildren();
+        });
       });
     }
     board.root.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('.hint')) return;
+      if (e.target.closest && e.target.closest('.hint, .promo')) return;
       if (!o.canMove()) return;
       var s = squareAt(board, e); if (s < 0) return;
       var pos = o.pos(), v = pos.b[s];
@@ -1340,8 +1531,9 @@ p { margin: 0; }
     var v = Math.abs(p.b[m.f]), np = E.make(p, m), parts = [], cap = Math.abs(p.b[m.t]) || (m.ep ? 1 : 0);
     if (E.status(np).result === 'mate') return 'It checkmates the king.';
     if (m.ca) return 'It castles to tuck your king away and bring a rook into play.';
-    if (m.pr) parts.push('promotes the pawn to a queen');
-    if (cap) parts.push('captures a ' + NAMES[cap]);
+    if (m.pr) parts.push('promotes the pawn to a ' + NAMES[m.pr]);
+    if (m.ep) parts.push('captures a pawn en passant');
+    else if (cap) parts.push('captures a ' + NAMES[cap]);
     if (E.inCheck(np)) parts.push('gives check');
     if (!parts.length && p.full <= 12 && (v === 2 || v === 3)) parts.push('develops a ' + NAMES[v] + ' toward the center');
     if (!parts.length && p.full <= 12 && v === 1 && (m.t & 7) >= 2 && (m.t & 7) <= 5) parts.push('fights for the center');
@@ -1353,9 +1545,114 @@ p { margin: 0; }
     if (body) box.appendChild(document.createTextNode(' ' + body));
   }
 
+
+  /* ---------- Board helpers for v2: flip, pick a promotion piece ---------- */
+  Board.prototype.setFlipped = function (f) {
+    this.flipped = !!f;
+    this.root.classList.toggle('flipped', this.flipped);
+    var cl = this.root.querySelectorAll('.coords .cl'), i, k;
+    for (i = 0; i < cl.length; i++) {
+      k = i >> 1;
+      cl[i].textContent = (i & 1) ? FILES.charAt(this.flipped ? 7 - k : k) : String(this.flipped ? k + 1 : 8 - k);
+    }
+  };
+  Board.prototype.closePromotion = function () {
+    if (this.promoCancel) this.promoCancel();
+  };
+  Board.prototype.askPromotion = function (color, done) {
+    var self = this, box = el('div', 'promo'), row = el('div', 'promo-row'), finished = false;
+    this.closePromotion();
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Choose what the pawn becomes');
+    box.appendChild(el('p', '', 'Your pawn reached the end. Choose a piece:'));
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); finish(0); } }
+    function finish(pr) {
+      if (finished) return;
+      finished = true;
+      document.removeEventListener('keydown', onKey, true);
+      box.remove();
+      self.promoCancel = null;
+      done(pr);
+    }
+    [[5, 'q', 'Queen'], [4, 'r', 'Rook'], [3, 'b', 'Bishop'], [2, 'n', 'Knight']].forEach(function (o) {
+      var b = el('button'), pc = el('div', 'piece ' + color);
+      b.type = 'button';
+      b.setAttribute('aria-label', o[2]);
+      pc.innerHTML = art(o[1]);
+      b.appendChild(pc);
+      b.appendChild(el('small', '', o[2]));
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); finish(o[0]); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    var cancel = el('button', 'btn sm', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', function (ev) { ev.stopPropagation(); finish(0); });
+    box.appendChild(cancel);
+    this.root.appendChild(box);
+    this.promoCancel = function () { finish(0); };
+    document.addEventListener('keydown', onKey, true);
+    row.firstChild.focus();
+  };
+
+  /* ---------- Win bars: games won (saved on this device) and win chances ---------- */
+  var Tally = (function () {
+    var KEY = 'meowchess.tally', t = { w: 0, b: 0, d: 0 };
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s) { t.w = Math.max(0, s.w | 0); t.b = Math.max(0, s.b | 0); t.d = Math.max(0, s.d | 0); }
+    } catch (e) { /* storage is optional */ }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) { /* storage is optional */ } }
+    function render() {
+      var tot = t.w + t.b + t.d;
+      Array.prototype.forEach.call(document.querySelectorAll('.tally'), function (box) {
+        box.querySelector('.wb-w').style.width = (tot ? t.w / tot * 100 : 0) + '%';
+        box.querySelector('.wb-d').style.width = (tot ? t.d / tot * 100 : 0) + '%';
+        box.querySelector('.wb-b').style.width = (tot ? t.b / tot * 100 : 0) + '%';
+        box.querySelector('.tw').textContent = String(t.w);
+        box.querySelector('.td').textContent = String(t.d);
+        box.querySelector('.tb').textContent = String(t.b);
+        box.querySelector('.wbar').setAttribute('aria-label', 'Games won: White ' + t.w + ', draws ' + t.d + ', Black ' + t.b);
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.tally-reset'), function (btn) {
+      var timer = null;
+      function disarm() { clearTimeout(timer); delete btn.dataset.armed; btn.textContent = 'Reset scores'; }
+      btn.addEventListener('click', function () {
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = '1';
+          btn.textContent = 'Tap again to reset';
+          timer = setTimeout(disarm, 3000);
+          return;
+        }
+        disarm();
+        t.w = t.b = t.d = 0;
+        save();
+        render();
+      });
+    });
+    render();
+    return {
+      add: function (k, n) { t[k] = Math.max(0, t[k] + (n === undefined ? 1 : n)); save(); render(); }
+    };
+  })();
+
+  function chancePct(cpWhite) {
+    if (Math.abs(cpWhite) > E.MATE / 2) return cpWhite > 0 ? 100 : 0;
+    return Math.round(100 / (1 + Math.exp(-cpWhite / 400)));
+  }
+  function paintChance(box, pct) {
+    var w = pct === null ? 50 : pct, b = 100 - w;
+    box.querySelector('.wb-w').style.width = w + '%';
+    box.querySelector('.wb-b').style.width = b + '%';
+    box.querySelector('.cw').textContent = pct === null ? 'White -' : 'White ' + w + '%';
+    box.querySelector('.cb').textContent = pct === null ? 'Black -' : 'Black ' + b + '%';
+    box.querySelector('.wbar').setAttribute('aria-label', pct === null ? 'Win chances not worked out yet' : 'Win chances: White ' + w + ' percent, Black ' + b + ' percent');
+  }
+
   /* ---------- Play against MeowBot with a coach ---------- */
   var Play = (function () {
-    var board = new Board($('playBoard')), pos, hist = [], busy = false, over = false, stage = 0, who = { name: 'Guest', rating: null };
+    var board = new Board($('playBoard')), pos, hist = [], busy = false, over = false, stage = 0, recorded = null, note = '', chanceTimer = null, who = { name: 'Guest', rating: null };
     var input = Input(board, { pos: function () { return pos; }, canMove: function () { return !busy && !over && pos.turn === 1; }, onMove: humanMove });
     var box = $('coachBox');
     function rating() { return Number($('botRating').value); }
@@ -1374,11 +1671,37 @@ p { margin: 0; }
       if (st.result === 'stalemate') return 'Stalemate. The game is a draw.';
       return 'The game is a draw.';
     }
+    function moveNote(m, name) {
+      var s = '';
+      if (m.ep) s += name + ' captured en passant. ';
+      if (m.pr) s += name + ' promoted a pawn to a ' + NAMES[m.pr] + '. ';
+      return s;
+    }
+    function updateChance() {
+      var cb = $('chancePlay'), on = $('chanceOn').checked;
+      cb.hidden = !on;
+      if (!on) return;
+      clearTimeout(chanceTimer);
+      var st = E.status(pos);
+      if (st.over) { paintChance(cb, st.result === 'mate' ? (st.loser === 1 ? 0 : 100) : 50); return; }
+      chanceTimer = setTimeout(function () {
+        var sc = E.rootScores(pos, 2);
+        paintChance(cb, chancePct((sc.length ? sc[0].score : 0) * pos.turn));
+      }, 40);
+    }
+    function recordResult(st) {
+      if (recorded) return;
+      recorded = st.result === 'mate' ? (st.loser === 1 ? 'b' : 'w') : 'd';
+      Tally.add(recorded);
+    }
     function after() {
       renderList();
-      var st = E.status(pos);
-      if (st.over) { over = true; setStatus(endText(st)); }
-      else setStatus(pos.turn === 1 ? (E.inCheck(pos) ? 'Check! Your move.' : 'Your move.') : 'MeowBot is thinking...');
+      var st = E.status(pos), base;
+      if (st.over) { over = true; base = endText(st); recordResult(st); }
+      else base = pos.turn === 1 ? (E.inCheck(pos) ? 'Check! Your move.' : 'Your move.') : 'MeowBot is thinking...';
+      setStatus(note + base);
+      note = '';
+      updateChance();
     }
     function botPick(p, r) {
       var ms = E.legal(p), depth = r < 700 ? 1 : r < 1000 ? 2 : 3;
@@ -1390,11 +1713,12 @@ p { margin: 0; }
     function botTurn() {
       var m = botPick(pos, rating());
       hist.push({ pos: pos, san: E.san(pos, m), side: -1 });
+      note = moveNote(m, 'MeowBot');
       pos = E.make(pos, m); board.applyMove(m); busy = false; after();
     }
     function coachCheck(before, m) {
       var sc = E.rootScores(before, 3), mine = null, i;
-      for (i = 0; i < sc.length; i++) if (sc[i].m.f === m.f && sc[i].m.t === m.t) { mine = sc[i]; break; }
+      for (i = 0; i < sc.length; i++) if (sc[i].m.f === m.f && sc[i].m.t === m.t && (sc[i].m.pr || 0) === (m.pr || 0)) { mine = sc[i]; break; }
       var best = sc[0], d = mine ? best.score - mine.score : 0, san = E.san(before, best.m);
       if (d <= 15) say(box, 'Best move!', 'That is what the coach would play too. Evaluation ' + evalText(best.score) + '.', 'good');
       else if (d <= 50) say(box, 'Good move.', 'The coach slightly prefers ' + san + ' (' + evalText(best.score) + ').', 'good');
@@ -1405,6 +1729,7 @@ p { margin: 0; }
     function humanMove(m) {
       var before = pos;
       hist.push({ pos: pos, san: E.san(pos, m), side: 1 });
+      note = moveNote(m, 'You');
       pos = E.make(pos, m); board.applyMove(m); stage = 0; input.clear(); after();
       var coachOn = $('coachOn').checked;
       if (over) { if (coachOn) setTimeout(function () { coachCheck(before, m); }, 30); return; }
@@ -1412,17 +1737,39 @@ p { margin: 0; }
       setTimeout(function () { if (coachOn) coachCheck(before, m); setTimeout(botTurn, 300); }, 30);
     }
     function newGame() {
-      pos = E.fromFen(E.START); hist = []; busy = false; over = false; stage = 0;
+      pos = E.fromFen(E.START); hist = []; busy = false; over = false; stage = 0; recorded = null; note = '';
       board.setPosition(pos); input.clear(); board.hl.replaceChildren(); names(); renderList();
       say(box, 'Coach ready.', 'Use Hint for a nudge, or Best moves to see the top three moves and why they are good.');
       setStatus('You play White. Click a piece, then a glowing dot.');
+      updateChance();
+    }
+    /* Start from any position (used by the board editor). You always play White. */
+    function loadPosition(p) {
+      pos = p; hist = []; busy = false; over = false; stage = 0; recorded = null; note = '';
+      board.setPosition(pos); input.clear(); board.hl.replaceChildren(); names(); renderList();
+      say(box, 'Position loaded.', 'You play White against MeowBot from this position.');
+      var st = E.status(pos);
+      if (st.over) { over = true; recorded = 'x'; setStatus(endText(st)); updateChance(); return; }
+      if (pos.turn === -1) { busy = true; setStatus('MeowBot is thinking...'); setTimeout(botTurn, 450); }
+      else setStatus('Your move.');
+      updateChance();
     }
     function undo() {
       if (busy || !hist.length) return;
+      if (over && recorded && recorded !== 'x') Tally.add(recorded, -1);
+      recorded = null;
       var e = hist.pop();
       if (e.side === -1 && hist.length) e = hist.pop();
       pos = e.pos; over = false; stage = 0; board.setPosition(pos); input.clear(); board.hl.replaceChildren(); renderList();
       say(box, 'Move undone.', 'Your move.'); setStatus('Your move.');
+      updateChance();
+    }
+    function resign() {
+      if (over || busy) return;
+      over = true; recorded = 'b'; Tally.add('b');
+      setStatus('You resigned. MeowBot wins this one.');
+      say(box, 'Resigned.', 'Press New game to play again.');
+      updateChance();
     }
     function guard() { return !busy && !over && pos.turn === 1; }
     function hint() {
@@ -1447,11 +1794,629 @@ p { margin: 0; }
     }
     $('newGame').addEventListener('click', newGame);
     $('undoBtn').addEventListener('click', undo);
+    $('resignBtn').addEventListener('click', resign);
     $('hintBtn').addEventListener('click', hint);
     $('bestBtn').addEventListener('click', bestMoves);
     $('botRating').addEventListener('change', names);
+    $('chanceOn').addEventListener('change', updateChance);
+    $('epOn').addEventListener('change', function () {
+      E.rules.ep = $('epOn').checked;
+      say(box, E.rules.ep ? 'En passant is on.' : 'En passant is off.', E.rules.ep ? 'A pawn that just moved two squares can be captured as if it moved one.' : 'That special capture is not allowed in this game.');
+    });
     newGame();
-    return { setWho: function (w) { who = w; names(); } };
+    return {
+      setWho: function (w) { who = w; names(); },
+      loadPosition: loadPosition
+    };
+  })();
+
+  /* ---------- Play online: a room code, two browsers, clocks (PeerJS, peer to peer) ---------- */
+  var Online = (function () {
+    var board = new Board($('onBoard')), pos = null, hist = [], over = false, started = false, note = '';
+    var peer = null, conn = null, host = false, code = '', connected = false, tries = 0, joinTimer = null;
+    var myColor = 1, hostColor = 1;
+    var me = { name: 'Guest', rating: null }, other = { name: 'Your friend', rating: null };
+    var tc = { base: 0, inc: 0 }, clocks = { '1': 0, '-1': 0 }, lastTick = 0, tickTimer = null, graceTimer = null;
+    var rematchMine = false, rematchTheirs = false, drawAsked = false;
+    var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var NO_LIB = 'Online play could not load. Check your internet connection and reload the page.';
+    var input = Input(board, {
+      pos: function () { return pos; },
+      canMove: function () { return started && connected && !over && !!pos && pos.turn === myColor; },
+      onMove: myMove
+    });
+
+    function setStatus(t) { $('onStatus').textContent = t; }
+    function havePeer() { return typeof window.Peer === 'function'; }
+    function clean(s) { return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30); }
+    function newCode() {
+      var s = '', i;
+      for (i = 0; i < 6; i++) s += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length));
+      return s;
+    }
+    function show(which) { $('onLobby').hidden = which !== 'lobby'; $('onRoom').hidden = which !== 'room'; }
+    function inviteLink() { return location.href.split('#')[0] + '#join-' + code; }
+
+    function names() {
+      if (!started) {
+        $('onTop').textContent = 'Your friend'; $('onTopR').textContent = '';
+        $('onBot').textContent = me.name; $('onBotR').textContent = me.rating ? String(me.rating) : '';
+        return;
+      }
+      $('onTop').textContent = other.name + ' (' + (myColor === 1 ? 'Black' : 'White') + ')';
+      $('onTopR').textContent = other.rating ? String(other.rating) : '';
+      $('onBot').textContent = me.name + ' (' + (myColor === 1 ? 'White' : 'Black') + ')';
+      $('onBotR').textContent = me.rating ? String(me.rating) : '';
+    }
+    function renderList() {
+      var c = $('onList'); c.replaceChildren();
+      hist.forEach(function (h, i) { if (i % 2 === 0) c.appendChild(el('span', 'no', (i / 2 + 1) + '.')); c.appendChild(el('span', 'mv', h.san)); });
+      c.scrollTop = c.scrollHeight;
+    }
+    function syncButtons() {
+      var inRoom = !!peer;
+      $('onCreate').disabled = inRoom; $('onJoin').disabled = inRoom; $('onTime').disabled = inRoom; $('onCode').disabled = inRoom;
+      $('onResign').disabled = !(started && !over && connected);
+      $('onDraw').disabled = !(started && !over && connected && !drawAsked);
+      $('onRematch').disabled = !(started && over && connected && !rematchMine);
+      $('onLeave').disabled = !inRoom;
+    }
+
+    /* ----- clocks ----- */
+    function fmt(ms) {
+      if (ms < 10000) return (Math.max(0, ms) / 1000).toFixed(1);
+      var s = Math.ceil(ms / 1000);
+      return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+    }
+    function drawClocks() {
+      var top = $('onTopC'), bot = $('onBotC');
+      if (!started || !(tc.base > 0)) { top.hidden = true; bot.hidden = true; return; }
+      top.hidden = false; bot.hidden = false;
+      var oc = -myColor, turn = pos ? pos.turn : 0;
+      top.textContent = fmt(clocks[String(oc)]); bot.textContent = fmt(clocks[String(myColor)]);
+      top.classList.toggle('on', !over && turn === oc);
+      bot.classList.toggle('on', !over && turn === myColor);
+      top.classList.toggle('low', clocks[String(oc)] < 10000);
+      bot.classList.toggle('low', clocks[String(myColor)] < 10000);
+    }
+    function stopClock() {
+      clearInterval(tickTimer); tickTimer = null;
+      clearTimeout(graceTimer); graceTimer = null;
+    }
+    function startClock() {
+      stopClock();
+      if (!(tc.base > 0)) return;
+      lastTick = Date.now();
+      tickTimer = setInterval(tick, 100);
+    }
+    function tick() {
+      if (!started || over || !pos) return;
+      var now = Date.now(), dt = now - lastTick, key = String(pos.turn);
+      lastTick = now;
+      clocks[key] = Math.max(0, clocks[key] - dt);
+      drawClocks();
+      if (clocks[key] > 0) return;
+      if (pos.turn === myColor) {
+        send({ t: 'timeout' });
+        finish(myColor === 1 ? 'b' : 'w', 'You ran out of time. ' + other.name + ' wins.');
+      } else if (!graceTimer) {
+        /* the other side should report their own flag; if they do not, claim it after a short grace period */
+        graceTimer = setTimeout(function () {
+          graceTimer = null;
+          if (started && !over && pos && pos.turn !== myColor && clocks[String(pos.turn)] <= 0) {
+            finish(myColor === 1 ? 'w' : 'b', other.name + ' ran out of time. You win!');
+          }
+        }, 3000);
+      }
+    }
+
+    /* ----- results ----- */
+    function finish(res, text) {
+      if (over) return;
+      over = true;
+      stopClock();
+      Tally.add(res);
+      setStatus(text);
+      $('onDrawRow').hidden = true;
+      drawClocks(); syncButtons();
+    }
+    function after() {
+      renderList();
+      var st = E.status(pos);
+      if (st.over) {
+        if (st.result === 'mate') finish(st.loser === 1 ? 'b' : 'w', st.loser === myColor ? 'Checkmate. ' + other.name + ' wins.' : 'Checkmate. You win!');
+        else finish('d', st.result === 'stalemate' ? 'Stalemate. The game is a draw.' : 'The game is a draw.');
+      } else {
+        setStatus(note + (pos.turn === myColor ? (E.inCheck(pos) ? 'Check! Your move.' : 'Your move.') : 'Waiting for ' + other.name + '...'));
+      }
+      note = '';
+      drawClocks(); syncButtons();
+    }
+    function desync() {
+      over = true; stopClock();
+      setStatus('The two games went out of step, so this game was stopped. Leave the room and start a new one.');
+      drawClocks(); syncButtons();
+    }
+
+    /* ----- game start ----- */
+    function begin() {
+      pos = E.fromFen(E.START); hist = []; over = false; started = true; note = '';
+      rematchMine = false; rematchTheirs = false; drawAsked = false;
+      $('onDrawRow').hidden = true;
+      E.rules.ep = true; $('epOn').disabled = true;
+      board.setPosition(pos); board.setFlipped(myColor === -1); input.clear(); board.hl.replaceChildren();
+      clocks['1'] = tc.base * 1000; clocks['-1'] = tc.base * 1000;
+      startClock();
+      names(); renderList(); show('room');
+      setStatus(myColor === 1 ? 'Game on. You are White. Your move.' : 'Game on. You are Black. White moves first.');
+      drawClocks(); syncButtons();
+      var sec = $('online');
+      if (sec && sec.scrollIntoView) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* optional */ } }
+    }
+    function readTime() {
+      var p = $('onTime').value.split(',');
+      tc.base = Math.max(0, Math.min(10800, Number(p[0]) || 0));
+      tc.inc = Math.max(0, Math.min(60, Number(p[1]) || 0));
+    }
+    function hostStart(swap) {
+      hostColor = swap ? -hostColor : (Math.random() < 0.5 ? 1 : -1);
+      myColor = hostColor;
+      send({ t: 'start', hostColor: hostColor, base: tc.base, inc: tc.inc });
+      begin();
+    }
+
+    /* ----- talking to the other browser ----- */
+    function send(obj) {
+      try { if (conn && connected) conn.send(obj); } catch (e) { /* the close handler reports it */ }
+    }
+    function onData(d) {
+      if (!d || typeof d !== 'object') return;
+      switch (d.t) {
+        case 'hello':
+          other = { name: clean(d.name) || 'Your friend', rating: Number(d.rating) > 0 ? Math.round(Number(d.rating)) : null };
+          if (host && !started) hostStart(false);
+          break;
+        case 'start':
+          if (host) return;
+          hostColor = d.hostColor === -1 ? -1 : 1;
+          myColor = -hostColor;
+          tc.base = Math.max(0, Math.min(10800, Number(d.base) || 0));
+          tc.inc = Math.max(0, Math.min(60, Number(d.inc) || 0));
+          begin();
+          break;
+        case 'move': onMoveMsg(d); break;
+        case 'timeout':
+          if (started && !over) finish(myColor === 1 ? 'w' : 'b', other.name + ' ran out of time. You win!');
+          break;
+        case 'resign':
+          if (started && !over) finish(myColor === 1 ? 'w' : 'b', other.name + ' resigned. You win!');
+          break;
+        case 'draw':
+          if (started && !over) { $('onDrawRow').hidden = false; setStatus(other.name + ' offers a draw.'); }
+          break;
+        case 'draw-yes':
+          if (started && !over && drawAsked) finish('d', 'Draw agreed.');
+          break;
+        case 'draw-no':
+          if (started && !over) { drawAsked = false; setStatus(other.name + ' declined the draw. Keep playing.'); syncButtons(); }
+          break;
+        case 'rematch':
+          rematchTheirs = true;
+          if (rematchMine && host) { hostStart(true); }
+          else if (!rematchMine) setStatus(other.name + ' wants a rematch. Press Rematch to accept.');
+          break;
+        case 'bad':
+          if (started && !over) desync();
+          break;
+        default: break;
+      }
+    }
+    function onMoveMsg(d) {
+      if (!started || over || !pos || pos.turn === myColor) return;
+      if (d.n !== hist.length) { send({ t: 'bad' }); desync(); return; }
+      var f = d.f | 0, t = d.to | 0, pr = d.pr | 0, ms = E.legal(pos), mv = null, i;
+      for (i = 0; i < ms.length; i++) if (ms[i].f === f && ms[i].t === t && (ms[i].pr || 0) === pr) mv = ms[i];
+      if (!mv) { send({ t: 'bad' }); desync(); return; }
+      hist.push({ san: E.san(pos, mv) });
+      if (typeof d.clk === 'number' && tc.base > 0) clocks[String(-myColor)] = Math.max(0, Math.min(10800000, d.clk));
+      lastTick = Date.now();
+      clearTimeout(graceTimer); graceTimer = null;
+      note = (mv.ep ? other.name + ' captured en passant. ' : '') + (mv.pr ? other.name + ' promoted a pawn to a ' + NAMES[mv.pr] + '. ' : '');
+      pos = E.make(pos, mv); board.applyMove(mv);
+      after();
+    }
+    function myMove(m) {
+      var n = hist.length;
+      hist.push({ san: E.san(pos, m) });
+      note = (m.ep ? 'En passant! ' : '') + (m.pr ? 'You promoted to a ' + NAMES[m.pr] + '. ' : '');
+      pos = E.make(pos, m); board.applyMove(m); input.clear();
+      if (tc.base > 0) clocks[String(myColor)] += tc.inc * 1000;
+      lastTick = Date.now();
+      send({ t: 'move', n: n, f: m.f, to: m.t, pr: m.pr || 0, clk: Math.round(clocks[String(myColor)]) });
+      after();
+    }
+
+    /* ----- connection set-up ----- */
+    function cleanup() {
+      clearTimeout(joinTimer); joinTimer = null;
+      stopClock();
+      var c = conn, p = peer;
+      conn = null; peer = null; connected = false;
+      try { if (c) c.close(); } catch (e) { /* already closed */ }
+      try { if (p) p.destroy(); } catch (e) { /* already closed */ }
+    }
+    function backToLobby(msg) {
+      cleanup();
+      started = false; over = false; pos = null; hist = [];
+      board.setPosition(E.fromFen(E.START)); board.setFlipped(false); board.hl.replaceChildren(); input.clear();
+      $('onDrawRow').hidden = true;
+      E.rules.ep = $('epOn').checked; $('epOn').disabled = false;
+      names(); renderList(); drawClocks(); show('lobby'); syncButtons();
+      if (msg) setStatus(msg);
+    }
+    function onPeerError(err) {
+      var type = err && err.type;
+      if (type === 'unavailable-id' && host && tries < 5 && !connected) {
+        tries++;
+        try { if (peer) peer.destroy(); } catch (e) { /* ignore */ }
+        peer = null;
+        openHost();
+        return;
+      }
+      if (connected) return;
+      if (type === 'peer-unavailable') backToLobby('No room with that code. Check the letters and try again.');
+      else if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') backToLobby('Could not reach the matchmaking service. Check your internet and try again.');
+      else backToLobby('Could not connect. If you are on mobile data, try Wi-Fi.');
+    }
+    function onClose() {
+      if (!conn) return;
+      var was = connected;
+      connected = false;
+      stopClock();
+      if (!was) return;
+      if (started && !over) { over = true; setStatus(other.name + ' left the game. Press Leave room to go back.'); }
+      else setStatus(other.name + ' left the room.');
+      drawClocks(); syncButtons();
+    }
+    function onOpen() {
+      connected = true;
+      clearTimeout(joinTimer); joinTimer = null;
+      send({ t: 'hello', name: me.name, rating: me.rating || 0 });
+      if (host) setStatus('Friend connected. Starting...');
+      else { show('room'); $('onShow').textContent = code; setStatus('Connected. Waiting for the game to start...'); }
+      syncButtons();
+    }
+    function attach(c) {
+      conn = c;
+      c.on('data', onData);
+      c.on('close', onClose);
+      c.on('error', function () { onClose(); });
+      if (c.open) onOpen(); else c.on('open', onOpen);
+    }
+    function openHost() {
+      code = newCode();
+      setStatus('Opening a room...');
+      peer = new window.Peer('meowchess-' + code);
+      peer.on('open', function () {
+        show('room'); $('onShow').textContent = code;
+        setStatus('Room ready. Tell your friend the code ' + code + ', or copy the invite link.');
+        syncButtons();
+      });
+      peer.on('connection', function (c) {
+        if (conn) { try { c.close(); } catch (e) { /* ignore */ } return; }
+        attach(c);
+      });
+      peer.on('error', onPeerError);
+      syncButtons();
+    }
+    function create() {
+      if (!havePeer()) { setStatus(NO_LIB); return; }
+      cleanup(); host = true; tries = 0;
+      readTime();
+      openHost();
+    }
+    function join() {
+      var c = $('onCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length !== 6) { setStatus('Type the 6-letter room code your friend sees on their phone.'); return; }
+      if (!havePeer()) { setStatus(NO_LIB); return; }
+      cleanup(); host = false; code = c;
+      setStatus('Connecting to room ' + code + '...');
+      peer = new window.Peer();
+      peer.on('open', function () {
+        if (!peer) return;
+        attach(peer.connect('meowchess-' + code, { reliable: true, serialization: 'json' }));
+        joinTimer = setTimeout(function () {
+          if (!connected) backToLobby('Could not reach that room. Check the code, or try Wi-Fi if you are on mobile data.');
+        }, 15000);
+      });
+      peer.on('error', onPeerError);
+      syncButtons();
+    }
+
+    /* ----- buttons ----- */
+    $('onCreate').addEventListener('click', create);
+    $('onJoin').addEventListener('click', join);
+    $('onCode').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    $('onCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); join(); } });
+    $('onLeave').addEventListener('click', function () { backToLobby('You left the room.'); });
+    $('onResign').addEventListener('click', function () {
+      if (!started || over || !connected) return;
+      send({ t: 'resign' });
+      finish(myColor === 1 ? 'b' : 'w', 'You resigned. ' + other.name + ' wins.');
+    });
+    $('onDraw').addEventListener('click', function () {
+      if (!started || over || !connected || drawAsked) return;
+      drawAsked = true; send({ t: 'draw' });
+      setStatus('Draw offered. Waiting for ' + other.name + '...');
+      syncButtons();
+    });
+    $('onDrawYes').addEventListener('click', function () {
+      if (!started || over) return;
+      send({ t: 'draw-yes' });
+      drawAsked = true;
+      finish('d', 'Draw agreed.');
+    });
+    $('onDrawNo').addEventListener('click', function () {
+      $('onDrawRow').hidden = true;
+      send({ t: 'draw-no' });
+      setStatus('You declined the draw. Your move.');
+    });
+    $('onRematch').addEventListener('click', function () {
+      if (!started || !over || !connected || rematchMine) return;
+      rematchMine = true; send({ t: 'rematch' });
+      if (rematchTheirs && host) hostStart(true);
+      else setStatus('Rematch requested. Waiting for ' + other.name + '...');
+      syncButtons();
+    });
+    $('onCopy').addEventListener('click', function () {
+      function done(ok) { setStatus(ok ? 'Invite link copied. Send it, or tell your friend the code ' + code + '.' : 'Could not copy. Tell your friend the code ' + code + '.'); }
+      try { navigator.clipboard.writeText(inviteLink()).then(function () { done(true); }, function () { done(false); }); }
+      catch (e) { done(false); }
+    });
+    window.addEventListener('beforeunload', function () { try { if (conn) conn.close(); } catch (e) { /* ignore */ } });
+
+    /* an invite link like ...#join-ABC234 fills in the code */
+    var hm = /^#join-([A-Za-z0-9]{6})$/.exec(location.hash || '');
+    if (hm) { $('onCode').value = hm[1].toUpperCase(); setStatus('Press Join to enter room ' + hm[1].toUpperCase() + '.'); }
+
+    board.setPosition(E.fromFen(E.START));
+    names(); syncButtons();
+    return {
+      setWho: function (w) { me = { name: clean(w.name) || 'Guest', rating: w.rating || null }; if (!started) names(); else { names(); } }
+    };
+  })();
+
+  /* ---------- Board editor: set up any position, then play it or analyse it ---------- */
+  var Editor = (function () {
+    var board = new Board($('editBoard')), pos = E.fromFen(E.START), tool = 'wp';
+    var SIDE = $('edSide'), EP = $('edEp'), FEN = $('edFen'), CHANCE = $('chanceEdit'), buttons = {};
+    var CB = { 1: $('edK'), 2: $('edQ'), 4: $('edk'), 8: $('edq') };
+    var BITS = [1, 2, 4, 8];
+    var CASTLE = { 1: [60, 63, 6], 2: [60, 56, 6], 4: [4, 7, -6], 8: [4, 0, -6] };   /* king square, rook square, king value */
+    function setStatus(t) { $('edStatus').textContent = t; }
+
+    /* ----- palette ----- */
+    var pal = $('palette');
+    ['w', 'b'].forEach(function (c) {
+      'pnbrqk'.split('').forEach(function (t, i) {
+        var b = el('button'), pc = el('div', 'piece ' + c), id = c + t;
+        b.type = 'button';
+        b.setAttribute('aria-label', (c === 'w' ? 'White ' : 'Black ') + NAMES[i + 1]);
+        b.title = (c === 'w' ? 'White ' : 'Black ') + NAMES[i + 1];
+        pc.innerHTML = art(t);
+        b.appendChild(pc);
+        b.addEventListener('click', function () { choose(id); });
+        buttons[id] = b; pal.appendChild(b);
+      });
+    });
+    var er = el('button', 'erase', 'Erase');
+    er.type = 'button';
+    er.addEventListener('click', function () { choose('erase'); });
+    buttons.erase = er; pal.appendChild(er);
+    function choose(id) {
+      tool = id;
+      Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); });
+    }
+    function toolValue() { return (tool.charAt(0) === 'w' ? 1 : -1) * ('pnbrqk'.indexOf(tool.charAt(1)) + 1); }
+
+    /* ----- rules of a legal setup ----- */
+    function problems(p) {
+      var out = [], cnt = { 1: [0, 0, 0, 0, 0, 0, 0], '-1': [0, 0, 0, 0, 0, 0, 0] }, i, v, side;
+      for (i = 0; i < 64; i++) {
+        v = p.b[i];
+        if (!v) continue;
+        cnt[v > 0 ? '1' : '-1'][Math.abs(v)]++;
+        if (Math.abs(v) === 1 && ((i >> 3) === 0 || (i >> 3) === 7)) { out.push('Pawns cannot stand on the first or last row.'); break; }
+      }
+      [1, -1].forEach(function (s) {
+        var c = cnt[String(s)], nm = s === 1 ? 'White' : 'Black';
+        if (c[6] !== 1) out.push(nm + ' needs exactly one king.');
+        if (c[1] > 8) out.push(nm + ' has more than 8 pawns.');
+        var extra = Math.max(0, c[5] - 1) + Math.max(0, c[4] - 2) + Math.max(0, c[3] - 2) + Math.max(0, c[2] - 2);
+        if (c[1] + extra > 8) out.push(nm + ' has too many pieces for the pawns it has left.');
+      });
+      if (!out.length) {
+        side = -p.turn;
+        var ks = -1;
+        for (i = 0; i < 64; i++) if (p.b[i] === side * 6) ks = i;
+        if (ks >= 0 && E.attacked(p.b, ks, p.turn)) out.push((side === 1 ? 'White' : 'Black') + ' is in check but it is not their move. Change the side to move.');
+      }
+      return out;
+    }
+    function showProblems() {
+      var ul = $('edProblems'), ps = problems(pos);
+      ul.replaceChildren();
+      ps.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+      return ps;
+    }
+    function possible(bit) {
+      var c = CASTLE[bit], rv = c[2] > 0 ? 4 : -4;
+      return pos.b[c[0]] === c[2] && pos.b[c[1]] === rv;
+    }
+    function syncBoxes() {
+      BITS.forEach(function (bit) {
+        var ok = possible(bit);
+        CB[bit].disabled = !ok;
+        if (!ok) CB[bit].checked = false;
+      });
+    }
+    function setBoxes(bits) { BITS.forEach(function (bit) { CB[bit].checked = !!(bits & bit); }); }
+    /* squares where an en passant capture could really happen */
+    function epCandidates() {
+      var turn = SIDE.value === 'b' ? -1 : 1, out = [], t, c, b = pos.b;
+      if (turn === 1) {
+        for (t = 16; t < 24; t++) {
+          c = t & 7;
+          if (!b[t] && !b[t - 8] && b[t + 8] === -1 && ((c > 0 && b[t + 7] === 1) || (c < 7 && b[t + 9] === 1))) out.push(t);
+        }
+      } else {
+        for (t = 40; t < 48; t++) {
+          c = t & 7;
+          if (!b[t] && !b[t + 8] && b[t - 8] === 1 && ((c > 0 && b[t - 9] === -1) || (c < 7 && b[t - 7] === -1))) out.push(t);
+        }
+      }
+      return out;
+    }
+    function fillEp(selected) {
+      EP.replaceChildren();
+      var none = el('option', '', 'None'); none.value = '-1'; EP.appendChild(none);
+      epCandidates().forEach(function (t) {
+        var o = el('option', '', E.sqName(t)); o.value = String(t); EP.appendChild(o);
+      });
+      EP.value = String(selected);
+      if (EP.value !== String(selected)) EP.value = '-1';
+    }
+    function readControls() {
+      pos.turn = SIDE.value === 'b' ? -1 : 1;
+      var c = 0;
+      BITS.forEach(function (bit) { if (CB[bit].checked && possible(bit)) c |= bit; });
+      pos.castle = c;
+      pos.ep = Number(EP.value);
+      pos.half = 0; pos.full = 1;
+    }
+    function refresh(ep) {
+      var keep = ep === undefined ? Number(EP.value) : ep;
+      syncBoxes();
+      fillEp(Number.isFinite(keep) ? keep : -1);
+      readControls();
+      board.setPosition(pos); board.hl.replaceChildren();
+      FEN.value = E.toFen(pos);
+      showProblems();
+      paintChance(CHANCE, null);
+      CHANCE.querySelector('.cm').textContent = 'Press Best moves here';
+      $('edCoach').replaceChildren();
+    }
+
+    /* ----- editing the board ----- */
+    board.root.addEventListener('click', function (e) {
+      var s = squareAt(board, e), v, i;
+      if (s < 0) return;
+      if (tool === 'erase') {
+        pos.b[s] = 0;
+        setStatus('Removed the piece on ' + E.sqName(s) + '.');
+      } else {
+        v = toolValue();
+        if (pos.b[s] === v) { pos.b[s] = 0; setStatus('Removed the piece on ' + E.sqName(s) + '.'); }
+        else {
+          if (Math.abs(v) === 1 && ((s >> 3) === 0 || (s >> 3) === 7)) { setStatus('Pawns cannot stand on the first or last row.'); return; }
+          if (Math.abs(v) === 6) for (i = 0; i < 64; i++) if (pos.b[i] === v) pos.b[i] = 0;
+          pos.b[s] = v;
+          setStatus('Placed on ' + E.sqName(s) + '.');
+        }
+      }
+      refresh();
+    });
+    SIDE.addEventListener('change', function () { refresh(-1); });
+    EP.addEventListener('change', function () { refresh(Number(EP.value)); });
+    BITS.forEach(function (bit) { CB[bit].addEventListener('change', function () { refresh(); }); });
+
+    $('edStart').addEventListener('click', function () {
+      pos = E.fromFen(E.START); SIDE.value = 'w'; setBoxes(15); refresh(-1);
+      setStatus('Starting position.');
+    });
+    $('edClear').addEventListener('click', function () {
+      pos.b.fill(0); SIDE.value = 'w'; setBoxes(0); refresh(-1);
+      setStatus('Board cleared. Add one king of each colour, then any other pieces.');
+    });
+
+    /* ----- position code (FEN) ----- */
+    function parseFen(text) {
+      var s = text.trim().replace(/\s+/g, ' '), parts = s.split(' '), rows = (parts[0] || '').split('/'), r, i, n, ch, p;
+      if (rows.length !== 8) return { err: 'A position code needs 8 rows separated by "/".' };
+      for (r = 0; r < 8; r++) {
+        n = 0;
+        for (i = 0; i < rows[r].length; i++) {
+          ch = rows[r].charAt(i);
+          if (/[1-8]/.test(ch)) n += Number(ch);
+          else if ('pnbrqkPNBRQK'.indexOf(ch) >= 0) n++;
+          else return { err: 'Unknown character "' + ch + '" in the position code.' };
+        }
+        if (n !== 8) return { err: 'Row ' + (r + 1) + ' does not add up to 8 squares.' };
+      }
+      if (parts[1] && parts[1] !== 'w' && parts[1] !== 'b') return { err: 'The side to move must be w or b.' };
+      p = E.fromFen(s);
+      if (p.ep >= 0 && (p.ep >> 3) !== (p.turn === 1 ? 2 : 5)) return { err: 'The en passant square is on the wrong row for the side to move.' };
+      return { pos: p };
+    }
+    function loadFen() {
+      var r = parseFen(FEN.value), ps;
+      if (r.err) { setStatus(r.err); return; }
+      ps = problems(r.pos);
+      if (ps.length) { pos = r.pos; SIDE.value = pos.turn === 1 ? 'w' : 'b'; setBoxes(pos.castle); refresh(pos.ep); setStatus('Loaded, but the position needs fixing.'); return; }
+      pos = r.pos; SIDE.value = pos.turn === 1 ? 'w' : 'b'; setBoxes(pos.castle); refresh(pos.ep);
+      setStatus('Position loaded.');
+    }
+    $('edLoad').addEventListener('click', loadFen);
+    FEN.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFen(); } });
+    $('edCopy').addEventListener('click', function () {
+      function fallback() { FEN.focus(); FEN.select(); setStatus('Code selected. Copy it with your keyboard or menu.'); }
+      try { navigator.clipboard.writeText(FEN.value).then(function () { setStatus('Position code copied.'); }, fallback); }
+      catch (e) { fallback(); }
+    });
+
+    /* ----- analyse and play ----- */
+    function edEval(cp) {
+      var w = cp * pos.turn;
+      if (Math.abs(w) > E.MATE / 2) return 'mate for ' + (w > 0 ? 'White' : 'Black');
+      return (w > 0 ? '+' : '') + (w / 100).toFixed(1);
+    }
+    $('edAnalyse').addEventListener('click', function () {
+      var box = $('edCoach');
+      if (showProblems().length) { setStatus('Fix the position first.'); return; }
+      var ms = E.legal(pos);
+      if (!ms.length) {
+        var st = E.status(pos);
+        say(box, 'No moves.', st.result === 'mate' ? (st.loser === 1 ? 'White is checkmated.' : 'Black is checkmated.') : 'Stalemate: the game is a draw.');
+        paintChance(CHANCE, st.result === 'mate' ? (st.loser === 1 ? 0 : 100) : 50);
+        return;
+      }
+      say(box, 'Thinking...', '');
+      setTimeout(function () {
+        var sc = E.rootScores(pos, 3), top = sc.slice(0, 3);
+        paintChance(CHANCE, chancePct(sc[0].score * pos.turn));
+        CHANCE.querySelector('.cm').textContent = 'Win chances';
+        box.replaceChildren(el('b', '', (pos.turn === 1 ? 'White' : 'Black') + ' to move. Best moves'));
+        top.forEach(function (x, i) {
+          var row = el('div', 'cand');
+          row.appendChild(el('b', '', (i + 1) + '. ' + E.san(pos, x.m)));
+          row.appendChild(document.createTextNode('  ' + edEval(x.score) + '  ' + explain(pos, x.m)));
+          box.appendChild(row);
+        });
+        board.mark(E.sqName(top[0].m.f), E.sqName(top[0].m.t));
+      }, 30);
+    });
+    $('edPlay').addEventListener('click', function () {
+      if (showProblems().length) { setStatus('Fix the position first.'); return; }
+      Play.loadPosition(E.fromFen(E.toFen(pos)));
+      setStatus('Position sent to the Play MeowBot board.');
+      var sec = $('play');
+      if (sec && sec.scrollIntoView) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* optional */ } }
+    });
+
+    choose('wp');
+    setBoxes(15);
+    refresh(-1);
+    return {};
   })();
 
   /* ---------- Account, guest and demo OTP ---------- */
@@ -1474,7 +2439,7 @@ p { margin: 0; }
     }
     function apply() {
       $('whoName').textContent = cur.name; $('whoRating').textContent = cur.rating ? String(cur.rating) : '';
-      logo(cur.guest ? 'queen' : 'cat'); Play.setWho(cur);
+      logo(cur.guest ? 'queen' : 'cat'); Play.setWho(cur); Online.setWho(cur);
     }
     function open() {
       var saved = read();
@@ -1537,7 +2502,7 @@ p { margin: 0; }
         if (!E.forcedMateAfter(np, 1)) { say(box, 'Not quite.', 'That move does not force mate in two. Try again, or use Hint.', 'bad'); return; }
         hist.push({ pos: pos, step: 0 }); pos = np; board.applyMove(m); stage = 0; step = 1; busy = true;
         var reply = null;
-        if (p.sol[0] === E.sqName(m.f) + E.sqName(m.t)) reply = E.findMove(pos, E.sqIdx(p.sol[1].slice(0, 2)), E.sqIdx(p.sol[1].slice(2, 4)));
+        if (p.sol[0] === E.sqName(m.f) + E.sqName(m.t) && (!m.pr || m.pr === 5)) reply = E.findMove(pos, E.sqIdx(p.sol[1].slice(0, 2)), E.sqIdx(p.sol[1].slice(2, 4)));
         if (!reply) reply = E.legal(pos)[0];
         setTimeout(function () { board.applyMove(reply); pos = E.make(pos, reply); step = 2; busy = false; say(box, 'Good move!', 'Black has replied. Now deliver checkmate.', 'good'); }, 750);
       } else {
